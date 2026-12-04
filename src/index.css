@@ -388,12 +388,32 @@ textarea:focus {
 }
 
 .tema-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 6px 8px;
   border: none;
   background: transparent;
-  padding: 6px 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
   color: var(--texto-suave);
+  line-height: 1;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tema-toggle button svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.tema-toggle button:hover {
+  color: var(--primario);
+}
+
+.tema-toggle button:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: -2px;
 }
 
 .tema-toggle button.is-activo {
