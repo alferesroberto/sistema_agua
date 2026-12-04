@@ -9,7 +9,8 @@ import RutaLecturaView from './views/RutaLecturaView';
 import MapaView from './views/MapaView';
 import ReportesView from './views/ReportesView';
 import LegalView from './views/LegalView';
-import NuevaAcometidaView from './views/NuevaAcometidaView'; // <--- Importado
+import NuevaAcometidaView from './views/NuevaAcometidaView';
+import ConsultaBeneficiarioHistorial from './components/consultaBeneficiarioHistorial';
 
 export default function App() {
   const [sesion, setSesion] = useState(undefined);
@@ -158,6 +159,10 @@ function AppAutenticada({ onCerrarSesion, tema }) {
           filtroZona={datos.filtroZona}
           setFiltroZona={datos.setFiltroZona}
         />
+      )}
+
+      {!mostrarLegal && vistaActiva === 'consulta' && (
+        <ConsultaBeneficiarioHistorial />
       )}
 
       {!mostrarLegal && vistaActiva === 'reportes' && (

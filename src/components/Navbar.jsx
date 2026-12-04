@@ -23,6 +23,7 @@ export default function Navbar({
     { id: 'nueva', label: '+ Nueva' },
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'mapa', label: 'Mapa GPS' },
+    { id: 'consulta', label: 'Consultas' },
     { id: 'reportes', label: `Alertas (${casosAtencion})` }
   ];
 
