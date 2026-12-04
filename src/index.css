@@ -178,13 +178,21 @@ textarea:focus {
   gap: 10px;
 }
 
+.navbar-marca {
+  min-width: 0;
+  flex: 1;
+}
+
 .navbar h2 {
   font-size: 1.05rem;
   line-height: 1.25;
   color: var(--primario-texto);
+  overflow-wrap: anywhere;
 }
 
 .navbar-avance {
+  display: block;
+  margin-top: 2px;
   font-size: 0.8rem;
   color: var(--texto-suave);
 }
@@ -194,6 +202,82 @@ textarea:focus {
   flex-wrap: wrap;
   gap: 6px;
   justify-content: flex-end;
+}
+
+/* En móvil las acciones viven dentro del menú desplegable. */
+.navbar-acciones-escritorio {
+  display: none;
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--toque);
+  padding: 8px 12px;
+  flex-shrink: 0;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--texto);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.menu-toggle-barras {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 18px;
+  height: 12px;
+}
+
+.menu-toggle-barras span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.menu-toggle[aria-expanded='true'] .menu-toggle-barras span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded='true'] .menu-toggle-barras span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded='true'] .menu-toggle-barras span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+.nav-menu {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--bg-elev);
+  box-shadow: var(--sombra);
+}
+
+.nav-menu.is-abierto {
+  display: flex;
+  animation: menu-desplegar 0.18s ease-out;
+}
+
+@keyframes menu-desplegar {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .nav-tabs {
@@ -211,11 +295,46 @@ textarea:focus {
   font-size: 0.78rem;
   background: var(--muted);
   color: var(--texto);
+  transition: background 0.15s, color 0.15s;
 }
 
-.nav-tab.is-activa {
+.nav-tab:hover {
+  background: var(--primario-bg);
+  color: var(--primario-texto);
+}
+
+.nav-tab.is-activa,
+.nav-tab.is-activa:hover {
   background: var(--primario);
   color: var(--texto-inv);
+}
+
+.nav-tab:focus-visible,
+.menu-toggle:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 2px;
+}
+
+.nav-menu-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borde-suave);
+}
+
+.nav-menu-acciones .tema-toggle {
+  display: flex;
+  flex: 1 1 100%;
+}
+
+.nav-menu-acciones .tema-toggle button {
+  flex: 1;
+  min-height: 36px;
+}
+
+.nav-menu-acciones .btn {
+  flex: 1 1 calc(33.333% - 4px);
 }
 
 .btn {
@@ -774,10 +893,6 @@ textarea:focus {
     font-size: 1.25rem;
   }
 
-  .nav-tabs {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
   .filtros {
     flex-direction: row;
     flex-wrap: wrap;
@@ -799,5 +914,48 @@ textarea:focus {
 
   .stat strong {
     font-size: 1.6rem;
+  }
+}
+
+/* Escritorio: navegación horizontal siempre visible y sin menú desplegable. */
+@media (min-width: 768px) {
+  .navbar-acciones-escritorio {
+    display: flex;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .nav-menu {
+    display: block;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .nav-menu.is-abierto {
+    animation: none;
+  }
+
+  .nav-tabs {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .nav-menu-acciones {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu.is-abierto {
+    animation: none;
+  }
+
+  .menu-toggle-barras span,
+  .nav-tab {
+    transition: none;
   }
 }
