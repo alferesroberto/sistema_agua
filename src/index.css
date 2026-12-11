@@ -961,7 +961,7 @@ textarea:focus {
   }
 
   .nav-tabs {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
   }
 
   .nav-menu-acciones {
@@ -1460,4 +1460,314 @@ textarea:focus {
   .consulta-datos {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* ---- Avisos (toasts) ---- */
+.toasts {
+  position: fixed;
+  z-index: 1000;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(520px, 100%);
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--bg-elev);
+  box-shadow: var(--sombra);
+  font-size: 0.88rem;
+}
+
+.toast > span {
+  flex: 1;
+}
+
+.toast-exito {
+  background: var(--exito-bg);
+  border-color: var(--exito-borde);
+  color: var(--exito-texto);
+}
+
+.toast-error {
+  background: var(--peligro-bg);
+  border-color: var(--peligro-borde);
+  color: var(--peligro-texto);
+}
+
+.toast-cerrar {
+  border: none;
+  background: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0 2px;
+  color: inherit;
+}
+
+/* ---- Tarjetas de la ruta: el área clicable es un botón real ---- */
+.tarjeta-cuerpo {
+  flex: 1;
+  min-width: 0;
+}
+
+.tarjeta-abrir {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tarjeta-abrir:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---- Captura: aviso cuando la lectura es menor que la anterior ---- */
+.consumo-alerta {
+  font-size: 0.85rem;
+  margin-top: 4px;
+  color: var(--peligro-texto);
+  font-weight: 700;
+}
+
+/* ---- Nueva acometida (antes con estilos en línea sin tema oscuro) ---- */
+.vista-nueva {
+  max-width: 550px;
+  margin: 0 auto;
+  padding: 4px 0 16px;
+}
+
+.cabecera-vista {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.cabecera-vista h2 {
+  font-size: 1.2rem;
+}
+
+.etiqueta {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.fila-campos {
+  display: flex;
+  gap: 10px;
+}
+
+.fila-campos > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.ayuda-campo {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.caja-gps {
+  padding: 12px;
+  border: 1px dashed var(--borde);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.btn-gps {
+  border-color: var(--primario);
+  background: var(--primario-bg);
+  color: var(--primario-texto);
+}
+
+/* ---- Regalos ---- */
+.stat-grid.cuatro {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 640px) {
+  .stat-grid.cuatro {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.tarjeta-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  min-width: 120px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.tarjeta-acciones small {
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+}
+
+.btn-chico {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.mas-resultados {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* ---- Listado para imprimir con firmas (solo se ve al imprimir) ---- */
+.impresion {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .navbar,
+  .toasts,
+  .regalos-pantalla {
+    display: none !important;
+  }
+
+  .app-shell {
+    width: 100%;
+    padding: 0;
+  }
+
+  .impresion {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .impresion h1 {
+    font-size: 16pt;
+    margin: 0 0 2mm;
+  }
+
+  .impresion-sub {
+    margin: 0 0 4mm;
+    font-size: 9.5pt;
+  }
+
+  .impresion table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+  }
+
+  .impresion thead {
+    display: table-header-group; /* repite el encabezado en cada hoja */
+  }
+
+  .impresion th,
+  .impresion td {
+    border: 1px solid #000;
+    padding: 1.5mm 2mm;
+    text-align: left;
+  }
+
+  .impresion th {
+    background: #e5e5e5;
+    font-size: 9pt;
+  }
+
+  .impresion tr {
+    break-inside: avoid;
+  }
+
+  .impresion td {
+    height: 10mm;
+  }
+
+  .impresion .col-n {
+    width: 9mm;
+    text-align: right;
+  }
+
+  .impresion .col-serv {
+    width: 17mm;
+  }
+
+  .impresion .col-med {
+    width: 24mm;
+  }
+
+  .impresion .col-firma {
+    width: 52mm;
+  }
+}
+
+/* ---- Barra de sincronización (lecturas guardadas en el teléfono) ---- */
+.barra-sync {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--alerta);
+  border-radius: 8px;
+  background: var(--alerta-bg);
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barra-sync-linea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.barra-sync-errores {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--peligro-texto);
+}
+
+.barra-sync-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.barra-sync-botones {
+  display: flex;
+  gap: 6px;
 }

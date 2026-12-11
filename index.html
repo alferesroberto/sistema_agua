@@ -6,17 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#2563eb" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <title>Sistema de Lecturas</title>
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem('sistema_agua_tema') || 'sistema';
-          document.documentElement.dataset.tema = t;
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/tema-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
