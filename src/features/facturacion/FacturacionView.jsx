@@ -8,10 +8,10 @@ import { hoyElSalvador } from '../periodo/calculo';
 
 const POR_LOTE = 50;
 
-export default function FacturacionView({ zonas, acometidasActivas }) {
+export default function FacturacionView({ zonas, acometidasActivas, fechaInicioPeriodo }) {
   const { filas, resumen, cargando, generando, generar } = useFacturacion(acometidasActivas);
 
-  const [fechaHasta, setFechaHasta] = useState(() => hoyElSalvador());
+  const [fechaHasta, setFechaHasta] = useState(() => fechaInicioPeriodo ?? hoyElSalvador());
   const [fechaCobro, setFechaCobro] = useState('');
   const [filtroZona, setFiltroZona] = useState('TODAS');
   const [busqueda, setBusqueda] = useState('');
@@ -53,7 +53,7 @@ export default function FacturacionView({ zonas, acometidasActivas }) {
           </p>
           <div className="fila-campos">
             <div>
-              <label className="etiqueta" htmlFor="fac-hasta">El período de servicio termina el</label>
+              <label className="etiqueta" htmlFor="fac-hasta">El período de servicio termina el (día de la lectura)</label>
               <input id="fac-hasta" type="date" required value={fechaHasta} onChange={(e) => setFechaHasta(e.target.value)} />
             </div>
             <div>

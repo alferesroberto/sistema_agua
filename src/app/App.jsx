@@ -163,7 +163,7 @@ function AppAutenticada({ tema, periodo }) {
       )}
 
       {!mostrarLegal && vistaActiva === 'facturas' && (
-        <FacturacionView zonas={padron.zonas} acometidasActivas={resumen.activas} />
+        <FacturacionView zonas={padron.zonas} acometidasActivas={resumen.activas} fechaInicioPeriodo={periodo.vigente?.fecha_inicio} />
       )}
 
       {!mostrarLegal && vistaActiva === 'regalos' && (
