@@ -1,6 +1,7 @@
 import { exportarLecturasCsv, exportarReporteAtencionCsv } from './exportCsv';
 import { useNotificar } from '../../shared/ui/useNotificar';
 import { PERIODO } from '../../shared/lib/config';
+import ConfigPeriodoCard from '../periodo/ConfigPeriodoCard';
 
 export default function ReportesView({ acometidasActivas, casosAtencion, totalLeidos }) {
   const notificar = useNotificar();
@@ -60,6 +61,8 @@ export default function ReportesView({ acometidasActivas, casosAtencion, totalLe
           ))
         )}
       </div>
+
+      <ConfigPeriodoCard />
     </div>
   );
 }

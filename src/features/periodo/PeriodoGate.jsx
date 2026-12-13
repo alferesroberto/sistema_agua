@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { cargarPeriodos } from './api';
+import { asegurarPeriodo, cargarPeriodos } from './api';
 import { resolverPeriodo, formatearFecha } from './calculo';
 import { fijarPeriodo } from '../../shared/lib/config';
 
@@ -36,6 +36,7 @@ export default function PeriodoGate({ children }) {
       let periodos = null;
       let sinTabla = false;
       try {
+        await asegurarPeriodo();
         periodos = await cargarPeriodos();
         guardarCache(periodos);
       } catch (error) {
