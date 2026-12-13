@@ -16,6 +16,7 @@ import DashboardView from '../features/dashboard/DashboardView';
 import MapaView from '../features/mapa/MapaView';
 import ConsultaView from '../features/consulta/ConsultaView';
 import ReportesView from '../features/reportes/ReportesView';
+import FacturacionView from '../features/facturacion/FacturacionView';
 import RegalosView from '../features/regalos/RegalosView';
 import LegalView from '../features/legal/LegalView';
 import Navbar from '../shared/ui/Navbar';
@@ -159,6 +160,10 @@ function AppAutenticada({ tema, periodo }) {
           filtroZona={filtros.filtroZona}
           setFiltroZona={filtros.setFiltroZona}
         />
+      )}
+
+      {!mostrarLegal && vistaActiva === 'facturas' && (
+        <FacturacionView zonas={padron.zonas} acometidasActivas={resumen.activas} />
       )}
 
       {!mostrarLegal && vistaActiva === 'regalos' && (
