@@ -961,7 +961,7 @@ textarea:focus {
   }
 
   .nav-tabs {
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(8, 1fr);
   }
 
   .nav-menu-acciones {
@@ -1657,7 +1657,9 @@ textarea:focus {
 
   .navbar,
   .toasts,
-  .regalos-pantalla {
+  .regalos-pantalla,
+  .facturas-pantalla,
+  .barra-sync {
     display: none !important;
   }
 
@@ -1770,4 +1772,107 @@ textarea:focus {
 .barra-sync-botones {
   display: flex;
   gap: 6px;
+}
+
+/* ---- Recibos de agua (solo se ven al imprimir) ---- */
+.recibos-impresion {
+  display: none;
+}
+
+@media print {
+  .recibos-impresion {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+    font-size: 10pt;
+  }
+
+  .recibo-hoja {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .recibo-hoja:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .recibo {
+    border: 1px solid #000;
+    padding: 4mm 5mm;
+    height: 120mm;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5mm;
+  }
+
+  .recibo-cabecera {
+    display: flex;
+    justify-content: space-between;
+    gap: 6mm;
+    font-size: 9.5pt;
+  }
+
+  .recibo-numero {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .recibo-numero strong {
+    font-size: 13pt;
+  }
+
+  .recibo-numero small {
+    font-size: 8pt;
+  }
+
+  .recibo-datos {
+    line-height: 1.5;
+  }
+
+  .recibo table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .recibo th,
+  .recibo td {
+    border: 1px solid #000;
+    padding: 1mm 2mm;
+    font-size: 9pt;
+    text-align: left;
+  }
+
+  .recibo th {
+    background: #e5e5e5;
+  }
+
+  .recibo-conceptos td:last-child {
+    text-align: right;
+  }
+
+  .recibo-pie {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+  }
+
+  .recibo-total strong {
+    font-size: 14pt;
+    margin-left: 3mm;
+  }
+
+  .recibo-nota {
+    margin: 0;
+    font-size: 8pt;
+  }
+
+  .recibo-corte {
+    border-top: 1px dashed #000;
+    margin: 4mm 0;
+  }
 }
