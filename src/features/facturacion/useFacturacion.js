@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { cargarFacturas, generarFacturas } from './api';
+import { cargarFacturas, generarFacturas, registrarPago, otorgarProrroga } from './api';
+import { dinero } from './formato';
 import { mensajeDeError } from '../../shared/lib/errores';
 import { useNotificar } from '../../shared/ui/useNotificar';
 import { PERIODO } from '../../shared/lib/config';
@@ -64,5 +65,30 @@ export function useFacturacion(acometidas) {
     }
   }
 
-  return { filas, resumen, cargando, generando, generar, recargar };
+  /** Registra un cobro y refresca la lista. Devuelve true si se guardó. */
+  async function cobrar(factura, monto, nota) {
+    try {
+      await registrarPago({ facturaId: factura.id, monto, nota });
+      await recargar();
+      notificar.exito(`Cobro de ${dinero(monto)} registrado (${factura.numero_recibo}).`);
+      return true;
+    } catch (error) {
+      notificar.error(mensajeDeError(error, 'No se pudo registrar el cobro.'));
+      return false;
+    }
+  }
+
+  async function darProrroga(factura, motivo) {
+    try {
+      await otorgarProrroga({ facturaId: factura.id, motivo });
+      await recargar();
+      notificar.exito(`Prórroga registrada (${factura.numero_recibo}): el próximo mes no se cobra multa.`);
+      return true;
+    } catch (error) {
+      notificar.error(mensajeDeError(error, 'No se pudo registrar la prórroga.'));
+      return false;
+    }
+  }
+
+  return { filas, resumen, cargando, generando, generar, recargar, cobrar, darProrroga };
 }

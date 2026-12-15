@@ -1,6 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFacturacion } from './useFacturacion';
 import ReciboImprimible from './ReciboImprimible';
+import AccionesFactura from './AccionesFactura';
+import MoraView from './MoraView';
+import CierreCobro from './CierreCobro';
 import { dinero } from './formato';
 import { filtrarAcometidas } from '../acometidas/padron';
 import { PERIODO } from '../../shared/lib/config';
@@ -10,7 +13,7 @@ const POR_LOTE = 50;
 const TAMANOS_TANDA = [10, 20, 25, 50, 100];
 
 export default function FacturacionView({ zonas, acometidasActivas, fechaInicioPeriodo }) {
-  const { filas, resumen, cargando, generando, generar } = useFacturacion(acometidasActivas);
+  const { filas, resumen, cargando, generando, generar, cobrar, darProrroga } = useFacturacion(acometidasActivas);
 
   const [fechaHasta, setFechaHasta] = useState(() => fechaInicioPeriodo ?? hoyElSalvador());
   const [fechaCobro, setFechaCobro] = useState('');
@@ -20,6 +23,17 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
   const [limite, setLimite] = useState(POR_LOTE);
   const [tamanoTanda, setTamanoTanda] = useState(25);
   const [tanda, setTanda] = useState(0);
+  const [vista, setVista] = useState('recibos'); // 'recibos' | 'mora' | 'cierre'
+  const [aReimprimir, setAReimprimir] = useState(null);
+
+  // Reimprimir un solo recibo (duplicado): se dibuja solo ese recibo y se abre la impresión.
+  useEffect(() => {
+    if (!aReimprimir) return undefined;
+    const limpiar = () => setAReimprimir(null);
+    window.addEventListener('afterprint', limpiar, { once: true });
+    window.print();
+    return () => window.removeEventListener('afterprint', limpiar);
+  }, [aReimprimir]);
 
   const visibles = useMemo(() => {
     const permitidas = new Set(filtrarAcometidas(acometidasActivas, filtroZona, busqueda).map((a) => a.id));
@@ -44,8 +58,52 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
     await generar({ fechaHasta, fechaCobro });
   }
 
+  const subtabs = (
+    <div className="facturas-pantalla">
+      <div className="subtabs" role="tablist">
+        {[
+          ['recibos', 'Recibos y cobro'],
+          ['mora', 'Mora'],
+          ['cierre', 'Cierre de cobro']
+        ].map(([id, texto]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={vista === id}
+            className={`subtab${vista === id ? ' is-leido' : ''}`}
+            onClick={() => setVista(id)}
+          >
+            {texto}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  if (vista === 'mora') {
+    return (
+      <>
+        {subtabs}
+        <div className="facturas-pantalla">
+          <MoraView zonas={zonas} acometidasActivas={acometidasActivas} />
+        </div>
+      </>
+    );
+  }
+
+  if (vista === 'cierre') {
+    return (
+      <>
+        {subtabs}
+        <CierreCobro filas={filas} />
+      </>
+    );
+  }
+
   return (
     <>
+      {subtabs}
       <div className="facturas-pantalla">
         <div className="cabecera-vista">
           <h2 style={{ fontSize: '1.05rem' }}>Facturación — {PERIODO.etiqueta}</h2>
@@ -82,7 +140,7 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-primario" disabled={enTanda.length === 0} onClick={() => window.print()}>
+            <button type="button" className="btn btn-primario" disabled={enTanda.length === 0} onClick={() => { setAReimprimir(null); window.print(); }}>
               Imprimir tanda {tandaActual + 1} ({enTanda.length} recibos{rangoTanda ? `: ${rangoTanda}` : ''})
             </button>
             <button type="button" className="btn" disabled={tandaActual >= totalTandas - 1} onClick={() => setTanda(tandaActual + 1)}>
@@ -172,21 +230,24 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
             <p className="vacio">Aún no hay facturas con este filtro. Genera las del período arriba.</p>
           ) : (
             visibles.slice(0, limite).map((f) => (
-              <div key={f.id} className={`tarjeta ${Number(f.saldo) > 0.001 ? 'pendiente' : 'leido'}`}>
-                <div className="tarjeta-cuerpo">
-                  <div className="tarjeta-titulo">
-                    {f.numero_recibo} — {f.acometida.nombre_beneficiario}
+              <div key={f.id} className={`tarjeta tarjeta-col ${Number(f.saldo) > 0.001 ? 'pendiente' : 'leido'}`}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <div className="tarjeta-cuerpo">
+                    <div className="tarjeta-titulo">
+                      {f.numero_recibo} — {f.acometida.nombre_beneficiario}
+                    </div>
+                    <div className="tarjeta-meta">
+                      {f.acometida.nombre_zona} • {f.acometida.nombre_caserio} • {f.consumo_m3} m³
+                      {f.revisar ? ' • revisar lectura' : ''}
+                    </div>
                   </div>
-                  <div className="tarjeta-meta">
-                    {f.acometida.nombre_zona} • {f.acometida.nombre_caserio} • {f.consumo_m3} m³
-                    {f.revisar ? ' • revisar lectura' : ''}
+                  <div className="tarjeta-dato">
+                    <small>Total</small>
+                    <strong>{dinero(f.total_a_pagar)}</strong>
+                    <small>Saldo {dinero(f.saldo)}</small>
                   </div>
                 </div>
-                <div className="tarjeta-dato">
-                  <small>Total</small>
-                  <strong>{dinero(f.total_a_pagar)}</strong>
-                  <small>Saldo {dinero(f.saldo)}</small>
-                </div>
+                <AccionesFactura factura={f} onCobrar={cobrar} onProrroga={darProrroga} onReimprimir={setAReimprimir} />
               </div>
             ))
           )}
@@ -201,7 +262,7 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
         )}
       </div>
 
-      <ReciboImprimible facturas={enTanda} />
+      <ReciboImprimible facturas={aReimprimir ? [aReimprimir] : enTanda} duplicado={Boolean(aReimprimir)} />
     </>
   );
 }
