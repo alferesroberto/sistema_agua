@@ -18,7 +18,7 @@ const ANCHOS = [12.6, 8.1, 11, 10, 9.7, 4.3, 11.6, 12.7, 4, 12.6];
  * Un recibo como tabla real de 10 columnas (A..J) con las mismas celdas combinadas de la hoja
  * RECIBO del Excel. Una tabla con bordes colapsados imprime las líneas continuas y alineadas.
  */
-function CopiaRecibo({ factura }) {
+function CopiaRecibo({ factura, duplicado }) {
   const a = factura.acometida;
   const total = Number(factura.total_a_pagar ?? 0).toFixed(2);
 
@@ -31,7 +31,7 @@ function CopiaRecibo({ factura }) {
       </colgroup>
       <tbody>
         <tr className="f1">
-          <td />
+          <td className="duplicado">{duplicado ? 'DUPLICADO' : ''}</td>
           <td colSpan={8} className="titulo">ASOCIACIÓN COMUNAL EL BUEN PROGRESO</td>
           <td className="j etq-n">RECIBO No.</td>
         </tr>
@@ -129,14 +129,14 @@ function CopiaRecibo({ factura }) {
 }
 
 /** Hojas de recibos para imprimir (solo visibles al imprimir): cada hoja trae el recibo dos veces, igual que el Excel. */
-export default function ReciboImprimible({ facturas }) {
+export default function ReciboImprimible({ facturas, duplicado = false }) {
   return (
     <section className="recibos-impresion" aria-hidden="true">
       {facturas.map((f) => (
         <div key={f.id} className="recibo-hoja">
-          <CopiaRecibo factura={f} />
+          <CopiaRecibo factura={f} duplicado={duplicado} />
           <div className="recibo-corte" />
-          <CopiaRecibo factura={f} />
+          <CopiaRecibo factura={f} duplicado={duplicado} />
         </div>
       ))}
     </section>
