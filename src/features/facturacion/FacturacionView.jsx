@@ -7,6 +7,7 @@ import { PERIODO } from '../../shared/lib/config';
 import { hoyElSalvador } from '../periodo/calculo';
 
 const POR_LOTE = 50;
+const TAMANOS_TANDA = [10, 20, 25, 50, 100];
 
 export default function FacturacionView({ zonas, acometidasActivas, fechaInicioPeriodo }) {
   const { filas, resumen, cargando, generando, generar } = useFacturacion(acometidasActivas);
@@ -17,17 +18,25 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
   const [busqueda, setBusqueda] = useState('');
   const [soloSaldo, setSoloSaldo] = useState(false);
   const [limite, setLimite] = useState(POR_LOTE);
+  const [tamanoTanda, setTamanoTanda] = useState(25);
+  const [tanda, setTanda] = useState(0);
 
   const visibles = useMemo(() => {
     const permitidas = new Set(filtrarAcometidas(acometidasActivas, filtroZona, busqueda).map((a) => a.id));
     return filas.filter((f) => permitidas.has(f.acometida_id) && (!soloSaldo || Number(f.saldo) > 0.001));
   }, [filas, acometidasActivas, filtroZona, busqueda, soloSaldo]);
 
+  const totalTandas = Math.max(1, Math.ceil(visibles.length / tamanoTanda));
+  const tandaActual = Math.min(tanda, totalTandas - 1);
+  const enTanda = visibles.slice(tandaActual * tamanoTanda, (tandaActual + 1) * tamanoTanda);
+  const rangoTanda = enTanda.length ? `${enTanda[0].numero_recibo} a ${enTanda[enTanda.length - 1].numero_recibo}` : '';
+
   if (cargando) return <div className="pantalla-carga">Cargando facturas de {PERIODO.nombreMes.toLowerCase()}...</div>;
 
   function cambiar(setter, valor) {
     setter(valor);
     setLimite(POR_LOTE);
+    setTanda(0);
   }
 
   async function alGenerar(e) {
@@ -40,9 +49,46 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
       <div className="facturas-pantalla">
         <div className="cabecera-vista">
           <h2 style={{ fontSize: '1.05rem' }}>Facturación — {PERIODO.etiqueta}</h2>
-          <button type="button" className="btn btn-primario" disabled={visibles.length === 0} onClick={() => window.print()}>
-            Imprimir recibos ({visibles.length})
-          </button>
+        </div>
+
+        <div className="bloque">
+          <h3 style={{ marginBottom: 8, fontSize: '1rem' }}>Imprimir recibos por tandas</h3>
+          <p className="ayuda-campo" style={{ marginBottom: 10 }}>
+            Se imprime solo una tanda a la vez para no saturar la impresora. Elige la zona en los filtros de abajo y el tamaño de la tanda.
+            Cada recibo ocupa una hoja carta (dos copias).
+          </p>
+          <div className="fila-campos">
+            <div>
+              <label className="etiqueta" htmlFor="fac-tamano">Recibos por tanda</label>
+              <select id="fac-tamano" value={tamanoTanda} onChange={(e) => { setTamanoTanda(Number(e.target.value)); setTanda(0); }}>
+                {TAMANOS_TANDA.map((n) => (
+                  <option key={n} value={n}>{n} recibos</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="etiqueta" htmlFor="fac-tanda">Tanda a imprimir</label>
+              <select id="fac-tanda" value={tandaActual} onChange={(e) => setTanda(Number(e.target.value))}>
+                {Array.from({ length: totalTandas }, (_, i) => {
+                  const ini = visibles[i * tamanoTanda]?.numero_recibo;
+                  const fin = visibles[Math.min((i + 1) * tamanoTanda, visibles.length) - 1]?.numero_recibo;
+                  return (
+                    <option key={i} value={i}>
+                      Tanda {i + 1} de {totalTandas}{ini ? ` (${ini} a ${fin})` : ''}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-primario" disabled={enTanda.length === 0} onClick={() => window.print()}>
+              Imprimir tanda {tandaActual + 1} ({enTanda.length} recibos{rangoTanda ? `: ${rangoTanda}` : ''})
+            </button>
+            <button type="button" className="btn" disabled={tandaActual >= totalTandas - 1} onClick={() => setTanda(tandaActual + 1)}>
+              Siguiente tanda →
+            </button>
+          </div>
         </div>
 
         <form className="bloque" onSubmit={alGenerar}>
@@ -155,7 +201,7 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
         )}
       </div>
 
-      <ReciboImprimible facturas={visibles} />
+      <ReciboImprimible facturas={enTanda} />
     </>
   );
 }

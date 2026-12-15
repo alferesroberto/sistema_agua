@@ -1775,8 +1775,7 @@ textarea:focus {
 }
 
 /* ---- Recibos de agua (solo se ven al imprimir) ----
-   Misma distribución que la hoja RECIBO del Excel: cuadrícula de 10 columnas (A..J) con los
-   anchos de columna de la hoja. */
+   Tabla de 10 columnas (A..J) con las celdas combinadas y alturas de la hoja RECIBO del Excel. */
 .recibos-impresion {
   display: none;
 }
@@ -1786,6 +1785,8 @@ textarea:focus {
     display: block;
     color: #000;
     background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .recibo-hoja {
@@ -1799,201 +1800,122 @@ textarea:focus {
   }
 
   .recibo {
-    --linea: 1px solid #000;
-    display: grid;
-    grid-template-columns: 12.6fr 8.1fr 11fr 10fr 9.7fr 4.3fr 11.6fr 12.7fr 4fr 12.6fr;
-    grid-auto-rows: minmax(6.2mm, auto);
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border: 1.5px solid #000;
     font-family: 'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif;
     font-size: 10pt;
-    line-height: 1.2;
-    border: var(--linea);
-    box-sizing: border-box;
-    width: calc(100% - 1px);
+    line-height: 1.15;
     break-inside: avoid;
   }
 
-  .recibo > * {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
+  .recibo td {
     padding: 0 1.5mm;
     text-align: center;
+    vertical-align: middle;
+    border: 0;
+    overflow: hidden;
   }
 
-  .r-espacio {
+  .recibo .f1 { height: 21pt; }
+  .recibo .f2 { height: 18.75pt; }
+  .recibo .f3 { height: 28.5pt; }
+  .recibo .f4 { height: 19.5pt; }
+  .recibo .f5,
+  .recibo .f6,
+  .recibo .f7,
+  .recibo .f8,
+  .recibo .f9,
+  .recibo .f10 { height: 16.5pt; }
+  .recibo .f11 { height: 8pt; }
+  .recibo .f12,
+  .recibo .concepto,
+  .recibo .f18 { height: 16.5pt; }
+  .recibo .nota { height: 14pt; }
+
+  .recibo .negrita { font-weight: bold; }
+  .recibo .cursiva { font-style: italic; }
+  .recibo .izq { text-align: left; }
+  .recibo .der { text-align: right; }
+
+  .recibo .titulo {
+    font-family: 'Bodoni MT', Didot, 'Times New Roman', serif;
+    font-size: 15pt;
+  }
+
+  .recibo .subtitulo {
+    font-family: 'Bodoni MT', Didot, 'Times New Roman', serif;
+    font-size: 9.5pt;
+    vertical-align: top;
+    padding-top: 1mm;
+  }
+
+  .recibo .logo {
+    padding: 0;
+  }
+
+  .recibo .logo img {
+    width: 26mm;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .recibo .hueco {
     display: inline-block;
     width: 8mm;
   }
 
-  .r-logo {
-    grid-column: 1 / 3;
-    grid-row: 2 / 8;
-    width: 27mm;
-    height: auto;
-    justify-self: center;
-    align-self: center;
-    padding: 0;
-  }
-
-  .r-titulo {
-    grid-column: 2 / 10;
-    grid-row: 1;
-    font-family: 'Bodoni MT', Didot, 'Times New Roman', serif;
-    font-size: 15pt;
-    padding-top: 1mm;
-  }
-
-  .r-numero-etq {
-    grid-column: 10;
-    grid-row: 1;
+  .recibo .etq {
     font-weight: bold;
-    border-left: var(--linea);
-    border-bottom: var(--linea);
+    text-align: right;
+    padding-right: 3mm;
   }
 
-  .r-subtitulo {
-    grid-column: 4 / 9;
-    grid-row: 2 / 4;
-    font-family: 'Bodoni MT', Didot, 'Times New Roman', serif;
-    font-size: 9.5pt;
-    display: block;
-    padding-top: 1mm;
+  .recibo .linea {
+    border-bottom: 1px solid #000;
   }
 
-  .r-numero {
-    grid-column: 10;
-    grid-row: 2 / 4;
-    font-weight: bold;
-    border-left: var(--linea);
-    border-bottom: var(--linea);
+  /* Columna J: recuadro con el número de recibo, medidor y zona */
+  .recibo .j {
+    border-left: 1px solid #000;
   }
 
-  .r-etq-nombre {
-    grid-column: 3;
-    grid-row: 4;
-    font-weight: bold;
-    justify-content: flex-start;
+  .recibo .etq-n,
+  .recibo .numero,
+  .recibo .valor-j {
+    border-bottom: 1px solid #000;
   }
 
-  .r-nombre {
-    grid-column: 4 / 9;
-    grid-row: 4;
-    font-weight: bold;
-    font-style: italic;
-    border-bottom: var(--linea);
-  }
-
-  .r-medidor-etq {
-    grid-column: 10;
-    grid-row: 4;
-    font-weight: bold;
-    border-left: var(--linea);
-    border-top: var(--linea);
-    justify-content: flex-start;
-  }
-
-  .r-medidor {
-    grid-column: 10;
-    grid-row: 5;
-    border-left: var(--linea);
-  }
-
-  .r-etq-caserio {
-    grid-column: 3;
-    grid-row: 6;
-    font-weight: bold;
-    justify-content: flex-start;
-  }
-
-  .r-caserio {
-    grid-column: 4 / 9;
-    grid-row: 6;
-    border-bottom: var(--linea);
-  }
-
-  .r-zona-etq {
-    grid-column: 10;
-    grid-row: 6;
-    font-weight: bold;
-    border-left: var(--linea);
-    border-top: var(--linea);
-    justify-content: flex-start;
-  }
-
-  .r-zona {
-    grid-column: 10;
-    grid-row: 7;
-    border-left: var(--linea);
-  }
-
-  .r-cab,
-  .r-cel {
-    border-top: var(--linea);
-  }
-
-  .r-cab {
+  .recibo .etq-n,
+  .recibo .numero,
+  .recibo .etq-j {
     font-weight: bold;
   }
 
-  .r-lecturas-t { grid-column: 1 / 5; grid-row: 8; }
-  .r-consumo-t { grid-column: 5 / 7; grid-row: 8; border-left: var(--linea); }
-  .r-periodo-t { grid-column: 7 / 11; grid-row: 8; border-left: var(--linea); }
-
-  .r-cel {
-    border-top: 0;
+  .recibo .etq-j {
+    text-align: left;
   }
 
-  .r-actual-e { grid-column: 1 / 3; grid-row: 9; }
-  .r-anterior-e { grid-column: 3 / 5; grid-row: 9; border-left: var(--linea); }
-  .r-m3-e { grid-column: 5 / 7; grid-row: 9; border-left: var(--linea); }
-  .r-desde-e { grid-column: 7; grid-row: 9; border-left: var(--linea); }
-  .r-hasta-e { grid-column: 8; grid-row: 9; border-left: var(--linea); }
-  .r-cubre-e { grid-column: 9 / 11; grid-row: 9; border-left: var(--linea); }
-
-  .r-actual { grid-column: 1 / 3; grid-row: 10; }
-  .r-anterior { grid-column: 3 / 5; grid-row: 10; border-left: var(--linea); }
-  .r-m3 { grid-column: 5 / 7; grid-row: 10; border-left: var(--linea); }
-  .r-desde { grid-column: 7; grid-row: 10; border-left: var(--linea); }
-  .r-hasta { grid-column: 8; grid-row: 10; border-left: var(--linea); }
-  .r-cubre { grid-column: 9; grid-row: 10; border-left: var(--linea); }
-  .r-dias { grid-column: 10; grid-row: 10; }
-
-  .r-codigo-t { grid-column: 1; grid-row: 12; border-top: var(--linea); }
-  .r-concepto-t { grid-column: 2 / 9; grid-row: 12; border-top: var(--linea); }
-  .r-valor-t { grid-column: 9 / 11; grid-row: 12; border-top: var(--linea); border-left: var(--linea); justify-content: flex-end; }
-
-  .r-fila-concepto {
-    grid-column: 1 / 11;
-    display: grid;
-    grid-template-columns: 12.6fr 61.4fr 4fr 12.6fr;
-    padding: 0;
+  /* Filas con todas las celdas encuadradas (lecturas, encabezados, fecha de pago) */
+  .recibo .caja td {
+    border: 1px solid #000;
   }
 
-  .r-fila-concepto > * {
-    display: flex;
-    align-items: center;
-    padding: 0 1.5mm;
+  .recibo .concepto td.moneda,
+  .recibo .f18 td.moneda {
+    border-left: 1px solid #000;
+    text-align: center;
+    width: auto;
   }
 
-  .r-codigo { justify-content: center; }
-  .r-concepto { justify-content: flex-start; gap: 12mm; }
-  .r-moneda { justify-content: center; border-left: var(--linea); }
-  .r-valor { justify-content: flex-end; }
-
-  .r-pago-etq { grid-column: 1 / 3; border-top: var(--linea); border-bottom: var(--linea); }
-  .r-pago { grid-column: 3 / 7; font-style: italic; border-top: var(--linea); border-bottom: var(--linea); }
-  .r-total-etq { grid-column: 7 / 9; border-top: var(--linea); border-bottom: var(--linea); }
-  .r-total {
-    grid-column: 9 / 11;
-    justify-content: space-between;
-    border: var(--linea);
-    border-right: 0;
-    border-bottom: var(--linea);
+  .recibo .concepto .menos {
+    margin-left: 12mm;
   }
 
-  .r-nota {
-    grid-column: 1 / 11;
+  .recibo .nota td {
+    border-top: 1px solid #000;
     font-family: Calibri, Arial, sans-serif;
     font-size: 8pt;
     font-weight: bold;
