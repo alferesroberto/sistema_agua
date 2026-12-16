@@ -19,16 +19,32 @@ export default function Navbar({
   const menuRef = useRef(null);
   const botonRef = useRef(null);
 
-  const tabs = [
-    { id: 'ruta', label: 'Ruta' },
-    { id: 'nueva', label: '+ Nueva' },
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'mapa', label: 'Mapa GPS' },
-    { id: 'facturas', label: 'Facturas' },
-    { id: 'regalos', label: 'Regalos' },
-    { id: 'consulta', label: 'Consultas' },
-    { id: 'reportes', label: `Alertas (${casosAtencion})` }
+  // Secciones por tarea. Regalos va aparte porque solo se usa en la temporada de diciembre.
+  const secciones = [
+    {
+      id: 'lecturas',
+      label: 'Lecturas',
+      icono: 'M3 12h4l2-7 4 14 2-7h6',
+      vistas: [
+        { id: 'ruta', label: 'Ruta' },
+        { id: 'nueva', label: '+ Nueva' },
+        { id: 'mapa', label: 'Mapa GPS' },
+        { id: 'consulta', label: 'Consultas' }
+      ]
+    },
+    { id: 'cobro', label: 'Cobro', icono: 'M12 3v18M16 7H10a3 3 0 000 6h4a3 3 0 010 6H8', vistas: [{ id: 'facturas', label: 'Facturas' }] },
+    {
+      id: 'resumen',
+      label: 'Resumen',
+      icono: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+      vistas: [
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'reportes', label: `Alertas (${casosAtencion})` }
+      ]
+    },
+    { id: 'regalos', label: 'Regalos', icono: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7a3 3 0 110-4c2 0 3 2 0 4z', vistas: [{ id: 'regalos', label: 'Regalos' }] }
   ];
+  const seccionActiva = secciones.find((sec) => sec.vistas.some((v) => v.id === vistaActiva)) ?? secciones[0];
 
   // Cierra el menú con la tecla Escape y al hacer clic fuera de él.
   useEffect(() => {
@@ -124,20 +140,6 @@ export default function Navbar({
         className={`nav-menu${menuAbierto ? ' is-abierto' : ''}`}
         aria-label="Navegación principal"
       >
-        <div className="nav-tabs">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`nav-tab${vistaActiva === tab.id ? ' is-activa' : ''}`}
-              aria-current={vistaActiva === tab.id ? 'page' : undefined}
-              onClick={() => seleccionarVista(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
         <div className="nav-menu-acciones">
           <TemaToggle preferencia={preferencia} onCambiar={onCambiarTema} />
           <button type="button" className="btn" onClick={() => ejecutarAccion(onAbrirLegal)}>
@@ -151,6 +153,40 @@ export default function Navbar({
           </button>
         </div>
       </nav>
+
+      <nav className="nav-secciones" aria-label="Secciones">
+        {secciones.map((sec) => (
+          <button
+            key={sec.id}
+            type="button"
+            className={`nav-seccion${seccionActiva.id === sec.id ? ' is-activa' : ''}`}
+            aria-current={seccionActiva.id === sec.id ? 'page' : undefined}
+            onClick={() => onCambiarVista(sec.vistas.some((v) => v.id === vistaActiva) ? vistaActiva : sec.vistas[0].id)}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={sec.icono} />
+            </svg>
+            <span>{sec.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {seccionActiva.vistas.length > 1 && (
+        <div className="nav-sub" role="tablist" aria-label={seccionActiva.label}>
+          {seccionActiva.vistas.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              role="tab"
+              aria-selected={vistaActiva === v.id}
+              className={`nav-sub-tab${vistaActiva === v.id ? ' is-activa' : ''}`}
+              onClick={() => onCambiarVista(v.id)}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
     </header>
   );
 }
