@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFacturacion } from './useFacturacion';
 import ReciboImprimible from './ReciboImprimible';
 import AccionesFactura from './AccionesFactura';
 import MoraView from './MoraView';
 import CierreCobro from './CierreCobro';
+import EscanerCobro from './EscanerCobro';
+import { useNotificar } from '../../shared/ui/useNotificar';
 import { dinero } from './formato';
 import { filtrarAcometidas } from '../acometidas/padron';
 import { PERIODO } from '../../shared/lib/config';
@@ -13,6 +15,7 @@ const POR_LOTE = 50;
 const TAMANOS_TANDA = [10, 20, 25, 50, 100];
 
 export default function FacturacionView({ zonas, acometidasActivas, fechaInicioPeriodo }) {
+  const notificar = useNotificar();
   const { filas, resumen, cargando, generando, generar, cobrar, darProrroga } = useFacturacion(acometidasActivas);
 
   const [fechaHasta, setFechaHasta] = useState(() => fechaInicioPeriodo ?? hoyElSalvador());
@@ -25,6 +28,8 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
   const [tanda, setTanda] = useState(0);
   const [vista, setVista] = useState('recibos'); // 'recibos' | 'mora' | 'cierre'
   const [aReimprimir, setAReimprimir] = useState(null);
+  const [escaneando, setEscaneando] = useState(false);
+  const [escaneadaId, setEscaneadaId] = useState(null);
 
   // Reimprimir un solo recibo (duplicado): se dibuja solo ese recibo y se abre la impresión.
   useEffect(() => {
@@ -37,8 +42,28 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
 
   const visibles = useMemo(() => {
     const permitidas = new Set(filtrarAcometidas(acometidasActivas, filtroZona, busqueda).map((a) => a.id));
-    return filas.filter((f) => permitidas.has(f.acometida_id) && (!soloSaldo || Number(f.saldo) > 0.001));
+    const texto = busqueda.trim().toLowerCase();
+    return filas.filter(
+      (f) =>
+        (permitidas.has(f.acometida_id) || (texto.length >= 4 && f.numero_recibo.toLowerCase().includes(texto))) &&
+        (!soloSaldo || Number(f.saldo) > 0.001)
+    );
   }, [filas, acometidasActivas, filtroZona, busqueda, soloSaldo]);
+
+  // Recibo leído con la cámara (o escrito a mano): se abre su ficha lista para cobrar.
+  const alLeerNumero = useCallback(
+    (numero) => {
+      const f = filas.find((x) => x.numero_recibo === numero);
+      setEscaneando(false);
+      if (!f) {
+        notificar.error(`El recibo ${numero} no está en las facturas de este período.`);
+        return;
+      }
+      setEscaneadaId(f.id);
+    },
+    [filas, notificar]
+  );
+  const escaneada = escaneadaId ? filas.find((f) => f.id === escaneadaId) : null;
 
   const totalTandas = Math.max(1, Math.ceil(visibles.length / tamanoTanda));
   const tandaActual = Math.min(tanda, totalTandas - 1);
@@ -104,9 +129,51 @@ export default function FacturacionView({ zonas, acometidasActivas, fechaInicioP
   return (
     <>
       {subtabs}
+      {escaneando && <EscanerCobro onNumero={alLeerNumero} onCerrar={() => setEscaneando(false)} />}
+      {escaneada && (
+        <div className="modal-fondo facturas-pantalla" role="dialog" aria-modal="true" aria-label="Cobrar recibo">
+          <div className="modal-caja ficha-cobro">
+            <div className="tarjeta-titulo">
+              {escaneada.numero_recibo} — {escaneada.acometida.nombre_beneficiario}
+            </div>
+            <div className="tarjeta-meta">
+              {escaneada.acometida.nombre_zona} • {escaneada.acometida.nombre_caserio} • {escaneada.consumo_m3} m³
+            </div>
+            <div className="stat-grid">
+              <div className="stat">
+                <strong>{dinero(escaneada.total_a_pagar)}</strong>
+                <span>Total</span>
+              </div>
+              <div className={`stat ${Number(escaneada.saldo) > 0.001 ? 'naranja' : 'verde'}`}>
+                <strong>{dinero(escaneada.saldo)}</strong>
+                <span>{Number(escaneada.saldo) > 0.001 ? 'Por cobrar' : 'Pagado'}</span>
+              </div>
+            </div>
+            <AccionesFactura
+              key={`${escaneada.id}-${Number(escaneada.saldo)}`}
+              factura={escaneada}
+              modoInicial={Number(escaneada.saldo) > 0.001 ? 'cobro' : null}
+              onCobrar={cobrar}
+              onProrroga={darProrroga}
+              onReimprimir={setAReimprimir}
+            />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-primario" onClick={() => { setEscaneadaId(null); setEscaneando(true); }}>
+                Escanear siguiente
+              </button>
+              <button type="button" className="btn" onClick={() => setEscaneadaId(null)}>
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="facturas-pantalla">
         <div className="cabecera-vista">
           <h2 style={{ fontSize: '1.05rem' }}>Facturación — {PERIODO.etiqueta}</h2>
+          <button type="button" className="btn btn-primario" disabled={filas.length === 0} onClick={() => setEscaneando(true)}>
+            Escanear recibo
+          </button>
         </div>
 
         <div className="bloque">
