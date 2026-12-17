@@ -83,11 +83,6 @@ export default function Navbar({
     return () => media.removeEventListener('change', handleChange);
   }, []);
 
-  function seleccionarVista(id) {
-    onCambiarVista(id);
-    setMenuAbierto(false);
-  }
-
   function ejecutarAccion(accion) {
     setMenuAbierto(false);
     accion?.();

@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { dinero } from './formato';
 
 /** Botones de una factura: cobrar, reimprimir y prórroga (omitir la multa del próximo mes). */
-export default function AccionesFactura({ factura, onCobrar, onProrroga, onReimprimir }) {
+export default function AccionesFactura({ factura, onCobrar, onProrroga, onReimprimir, modoInicial = null }) {
   const saldo = Number(factura.saldo);
   const conSaldo = saldo > 0.001;
-  const [modo, setModo] = useState(null); // 'cobro' | 'prorroga' | null
+  const [modo, setModo] = useState(modoInicial); // 'cobro' | 'prorroga' | null
   const [monto, setMonto] = useState(saldo.toFixed(2));
   const [texto, setTexto] = useState('');
   const [guardando, setGuardando] = useState(false);

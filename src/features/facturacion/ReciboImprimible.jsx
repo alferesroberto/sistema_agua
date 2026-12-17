@@ -1,4 +1,5 @@
 import { fechaCorta, valorRecibo } from './formato';
+import QrRecibo from './QrRecibo';
 
 const CONCEPTOS = [
   ['01', 'CARGO POR CONSUMO DE AGUA', 'cargo'],
@@ -99,13 +100,18 @@ function CopiaRecibo({ factura, duplicado }) {
           <td colSpan={7}>CONCEPTO FACTURADO</td>
           <td colSpan={2}>VALOR (U.S. $)</td>
         </tr>
-        {CONCEPTOS.map(([codigo, concepto, campo]) => (
+        {CONCEPTOS.map(([codigo, concepto, campo], i) => (
           <tr key={codigo} className="concepto">
             <td className="centro">{codigo}</td>
-            <td colSpan={7} className="izq">
+            <td colSpan={5} className="izq">
               {concepto}
               {codigo === '05' && <span className="menos">(MENOS)</span>}
             </td>
+            {i === 0 && (
+              <td colSpan={2} rowSpan={CONCEPTOS.length} className="celda-qr">
+                <QrRecibo numeroRecibo={factura.numero_recibo} />
+              </td>
+            )}
             <td className="moneda">$</td>
             <td className="der">{valorRecibo(factura[campo])}</td>
           </tr>
