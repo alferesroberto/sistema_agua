@@ -4,7 +4,7 @@ const COLUMNAS_ACOMETIDA =
   'id, numero_servicio, medidor_numero, orden_ruta, lectura_base, activo, beneficiario_id, caserio_id';
 
 const COLUMNAS_HISTORIAL =
-  'id, periodo_mes, periodo_anio, lectura_anterior, lectura_actual, consumo_m3, estado_medidor_reportado, observaciones, fecha_lectura';
+  'id, periodo_mes, periodo_anio, lectura_anterior, lectura_actual, consumo_m3, estado_medidor_reportado, observaciones, fecha_lectura, corregida, motivo_correccion';
 
 const VACIO = { data: [], error: null };
 
@@ -98,4 +98,14 @@ export async function cargarFicha(acometidaId) {
   if (duiRes.error) throw duiRes.error;
 
   return { acometida: enriquecida, historial: historialRes.data, duiEnmascarado: duiRes.data };
+}
+
+/** Corrige la lectura actual de un registro (error de digitación). Deja motivo y bitácora en la base. */
+export async function corregirLectura({ lecturaId, nuevaLectura, motivo }) {
+  const { error } = await supabase.rpc('corregir_lectura', {
+    p_lectura_id: lecturaId,
+    p_nueva_lectura: nuevaLectura,
+    p_motivo: motivo
+  });
+  if (error) throw error;
 }
