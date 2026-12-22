@@ -1,3 +1,4 @@
+
 const MENSAJES_CONOCIDOS = {
   LECTURA_DUPLICADA: 'Ya existe una lectura de este período para esta acometida.',
   PERIODO_NO_ABIERTO: 'No hay un período de lecturas configurado para esta fecha.',
@@ -8,6 +9,10 @@ const MENSAJES_CONOCIDOS = {
   FACTURA_NO_ENCONTRADA: 'La factura no existe. Actualiza la lista.',
   PAGO_EXCEDE_SALDO: 'El pago es mayor que el saldo de la factura.',
   PAGO_NO_ENCONTRADO: 'El pago no existe.',
+  LECTURA_NO_ENCONTRADA: 'La lectura ya no existe. Actualiza la ficha.',
+  SIN_CAMBIO: 'La lectura nueva es igual a la registrada.',
+  MOTIVO_REQUERIDO: 'Escribe el motivo de la corrección (mínimo 3 letras).',
+  FACTURA_EXISTE: 'Ya hay factura de este período (o del siguiente). Bórralas en Facturas, corrige la lectura y vuelve a generarlas.',
   NO_AUTORIZADO: 'Tu cuenta no tiene permiso para realizar esta acción.',
   ACOMETIDA_NO_ENCONTRADA: 'La acometida ya no existe. Actualiza la lista.',
   SIN_ZONA: 'Esta acometida no tiene zona asignada para reordenar la ruta.',
