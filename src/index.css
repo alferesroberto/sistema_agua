@@ -1763,6 +1763,7 @@ textarea:focus {
   .toasts,
   .regalos-pantalla,
   .facturas-pantalla,
+  .reportes-pantalla,
   .barra-sync {
     display: none !important;
   }
@@ -2021,6 +2022,18 @@ textarea:focus {
     width: auto;
   }
 
+  .recibo .celda-qr {
+    padding: 0;
+    vertical-align: middle;
+  }
+
+  .recibo .qr-recibo {
+    display: block;
+    width: 27mm;
+    height: 27mm;
+    margin: 0 auto;
+  }
+
   .recibo .concepto .menos {
     margin-left: 12mm;
   }
@@ -2126,4 +2139,228 @@ textarea:focus {
 .tarjeta-col {
   flex-direction: column;
   align-items: stretch;
+}
+
+/* ---- Escáner de recibos y ficha de cobro ---- */
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 0;
+}
+
+.modal-caja {
+  width: min(520px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-elev);
+  color: var(--texto);
+  border-radius: 14px 14px 0 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .modal-fondo {
+    align-items: center;
+  }
+
+  .modal-caja {
+    border-radius: 14px;
+  }
+}
+
+.escaner-video {
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  max-height: 55vh;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.escaner-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ficha-cobro .tarjeta-titulo {
+  font-size: 1.05rem;
+}
+
+@media print {
+  .modal-fondo {
+    display: none !important;
+  }
+}
+
+/* ---- Reportes: fotos de los casos con visor de zoom ---- */
+.caso-fotos {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.caso-foto {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+  cursor: zoom-in;
+  width: 120px;
+  height: 90px;
+}
+
+.caso-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.caso-foto span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 4px;
+  font-size: 0.7rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.visor-foto {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+}
+
+.visor-foto .btn:not(.btn-peligro-solido) {
+  background: #2b3140;
+  color: #fff;
+  border: 1px solid #596177;
+  text-decoration: none;
+}
+
+.visor-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.visor-titulo {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.visor-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.visor-zoom {
+  min-width: 44px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.visor-lienzo {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+}
+
+.visor-lienzo img {
+  max-width: 100%;
+  max-height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: center center;
+}
+
+.visor-nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px;
+}
+
+/* Informe imprimible de casos (solo se ve al imprimir) */
+.informe-atencion {
+  display: none;
+}
+
+@media print {
+  .visor-foto {
+    display: none !important;
+  }
+
+  .informe-atencion {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10pt;
+  }
+
+  .informe-atencion h1 {
+    font-size: 15pt;
+    margin: 0 0 2mm;
+  }
+
+  .informe-sub {
+    margin: 0 0 5mm;
+  }
+
+  .informe-caso {
+    break-inside: avoid;
+    border-top: 1px solid #000;
+    padding: 3mm 0 5mm;
+  }
+
+  .informe-caso h2 {
+    font-size: 11.5pt;
+    margin: 0 0 1mm;
+  }
+
+  .informe-caso p {
+    margin: 0 0 1.5mm;
+  }
+
+  .informe-fotos {
+    display: flex;
+    gap: 4mm;
+  }
+
+  .informe-fotos img {
+    max-width: 88mm;
+    max-height: 75mm;
+    object-fit: contain;
+    border: 1px solid #999;
+  }
 }
