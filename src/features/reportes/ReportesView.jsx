@@ -1,10 +1,30 @@
+import { useEffect, useMemo, useState } from 'react';
 import { exportarLecturasCsv, exportarReporteAtencionCsv } from './exportCsv';
 import { useNotificar } from '../../shared/ui/useNotificar';
 import { PERIODO } from '../../shared/lib/config';
 import ConfigPeriodoCard from '../periodo/ConfigPeriodoCard';
+import { cargarFotosCasos } from './fotosApi';
+import VisorFoto from './VisorFoto';
 
 export default function ReportesView({ acometidasActivas, casosAtencion, totalLeidos }) {
   const notificar = useNotificar();
+  const [fotos, setFotos] = useState(new Map());
+  const [fechaInforme] = useState(() => new Date().toLocaleDateString('es-SV'));
+  const [visor, setVisor] = useState(null); // { fotos, indice, titulo }
+
+  const idsCasos = useMemo(() => casosAtencion.map((a) => a.id), [casosAtencion]);
+  const clave = idsCasos.join(',');
+
+  useEffect(() => {
+    let vigente = true;
+    cargarFotosCasos(idsCasos)
+      .then((mapa) => vigente && setFotos(mapa))
+      .catch(() => vigente && notificar.error('No se pudieron cargar las fotos de los casos.'));
+    return () => {
+      vigente = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave]);
 
   function exportarLecturas() {
     if (!exportarLecturasCsv(acometidasActivas)) {
@@ -18,8 +38,17 @@ export default function ReportesView({ acometidasActivas, casosAtencion, totalLe
     }
   }
 
+  function imprimirInforme() {
+    if (casosAtencion.length === 0) {
+      notificar.info('No hay casos reportados para imprimir.');
+      return;
+    }
+    window.print();
+  }
+
   return (
-    <div className="reportes">
+    <>
+    <div className="reportes reportes-pantalla">
       <div className="bloque">
         <h3 style={{ marginBottom: 8, fontSize: '1rem' }}>Exportar Lecturas Realizadas ({PERIODO.nombreMes})</h3>
         <p style={{ marginBottom: 12, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
@@ -35,9 +64,14 @@ export default function ReportesView({ acometidasActivas, casosAtencion, totalLe
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <h3 style={{ fontSize: '1rem' }}>Casos que Requieren Atención ({casosAtencion.length})</h3>
           {casosAtencion.length > 0 && (
-            <button type="button" className="btn btn-peligro-solido" onClick={exportarAtencion}>
-              Exportar
-            </button>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" className="btn btn-primario" onClick={imprimirInforme}>
+                Informe con fotos
+              </button>
+              <button type="button" className="btn btn-peligro-solido" onClick={exportarAtencion}>
+                Exportar
+              </button>
+            </div>
           )}
         </div>
 
@@ -57,12 +91,63 @@ export default function ReportesView({ acometidasActivas, casosAtencion, totalLe
               {a.lectura_periodo.observaciones && (
                 <div style={{ marginTop: 4, fontStyle: 'italic' }}>"{a.lectura_periodo.observaciones}"</div>
               )}
+              {(fotos.get(a.id) ?? []).length > 0 && (
+                <div className="caso-fotos">
+                  {fotos.get(a.id).map((url, i) => (
+                    <button
+                      key={url}
+                      type="button"
+                      className="caso-foto"
+                      aria-label={`Ver foto ${i + 1} con zoom`}
+                      onClick={() =>
+                        setVisor({
+                          fotos: fotos.get(a.id),
+                          indice: i,
+                          titulo: `No. ${a.numero_servicio} — ${a.nombre_beneficiario}`
+                        })
+                      }
+                    >
+                      <img src={url} alt={`Foto ${i + 1} del medidor`} loading="lazy" />
+                      <span>🔍 Ver / zoom</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ))
         )}
       </div>
 
       <ConfigPeriodoCard />
+
+      {visor && <VisorFoto fotos={visor.fotos} indiceInicial={visor.indice} titulo={visor.titulo} onCerrar={() => setVisor(null)} />}
     </div>
+
+    <section className="informe-atencion" aria-hidden="true">
+      <h1>Informe de casos que requieren atención — {PERIODO.nombreMes} {PERIODO.anio}</h1>
+      <p className="informe-sub">
+        {casosAtencion.length} caso(s). Generado el {fechaInforme}.
+      </p>
+      {casosAtencion.map((a) => (
+        <article key={a.id} className="informe-caso">
+          <h2>
+            No. {a.numero_servicio} — {a.nombre_beneficiario}
+          </h2>
+          <p>
+            {a.nombre_zona} · {a.nombre_caserio} · Medidor: {a.medidor_numero || 'S/N'} · Estado reportado:{' '}
+            <strong>{a.lectura_periodo.estado_medidor_reportado}</strong> · Lectura: {a.lectura_periodo.lectura_actual}
+          </p>
+          <p>
+            <strong>Detalle:</strong> {a.lectura_periodo.observaciones || 'Marcado para revisión'}
+          </p>
+          <div className="informe-fotos">
+            {(fotos.get(a.id) ?? []).map((url, i) => (
+              <img key={url} src={url} alt={`Foto ${i + 1} del medidor ${a.numero_servicio}`} loading="eager" />
+            ))}
+          </div>
+        </article>
+      ))}
+    </section>
+    </>
   );
 }
