@@ -17,6 +17,8 @@ import MapaView from '../features/mapa/MapaView';
 import ConsultaView from '../features/consulta/ConsultaView';
 import ReportesView from '../features/reportes/ReportesView';
 import FacturacionView from '../features/facturacion/FacturacionView';
+import FinanzasView from '../features/finanzas/FinanzasView';
+import { useEsAdmin } from '../features/auth/useEsAdmin';
 import RegalosView from '../features/regalos/RegalosView';
 import LegalView from '../features/legal/LegalView';
 import Navbar from '../shared/ui/Navbar';
@@ -54,6 +56,7 @@ function AppAutenticada({ tema, periodo }) {
   const notificar = useNotificar();
   const [vistaActiva, setVistaActiva] = useState('ruta');
   const [mostrarLegal, setMostrarLegal] = useState(false);
+  const esAdmin = useEsAdmin();
 
   const padronServidor = usePadron();
   const cola = useColaLecturas({ alSincronizar: padronServidor.recargar });
@@ -108,6 +111,7 @@ function AppAutenticada({ tema, periodo }) {
         preferencia={tema.preferencia}
         onCambiarTema={tema.setPreferencia}
         onAbrirLegal={() => setMostrarLegal(true)}
+        mostrarFinanzas={esAdmin}
       />
 
       <BarraSincronizacion
@@ -169,6 +173,8 @@ function AppAutenticada({ tema, periodo }) {
       {!mostrarLegal && vistaActiva === 'regalos' && (
         <RegalosView zonas={padron.zonas} acometidasActivas={resumen.activas} />
       )}
+
+      {!mostrarLegal && esAdmin && vistaActiva === 'finanzas' && <FinanzasView />}
 
       {!mostrarLegal && vistaActiva === 'consulta' && <ConsultaView />}
 
