@@ -13,7 +13,8 @@ export default function Navbar({
   onCerrarSesion,
   preferencia,
   onCambiarTema,
-  onAbrirLegal
+  onAbrirLegal,
+  mostrarFinanzas = false
 }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const menuRef = useRef(null);
@@ -42,6 +43,9 @@ export default function Navbar({
         { id: 'reportes', label: `Alertas (${casosAtencion})` }
       ]
     },
+    ...(mostrarFinanzas
+      ? [{ id: 'finanzas', label: 'Finanzas', icono: 'M3 10l9-6 9 6M5 10v9M19 10v9M9 19v-6M15 19v-6M3 19h18', vistas: [{ id: 'finanzas', label: 'Finanzas' }] }]
+      : []),
     { id: 'regalos', label: 'Regalos', icono: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7a3 3 0 110-4c2 0 3 2 0 4z', vistas: [{ id: 'regalos', label: 'Regalos' }] }
   ];
   const seccionActiva = secciones.find((sec) => sec.vistas.some((v) => v.id === vistaActiva)) ?? secciones[0];
