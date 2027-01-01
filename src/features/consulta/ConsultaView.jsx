@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { buscarAcometidas, cargarFicha } from './consultaApi';
 import { analizarConsumo, formatearPeriodo } from './analisisConsumo';
 import { mensajeDeError } from '../../shared/lib/errores';
+import CorregirLectura from './CorregirLectura';
 
 export default function ConsultaView({ acometidaIdInicial = null }) {
   const [busqueda, setBusqueda] = useState('');
@@ -11,6 +12,7 @@ export default function ConsultaView({ acometidaIdInicial = null }) {
   const [ficha, setFicha] = useState(null); // { acometida, historial, duiEnmascarado }
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [corrigiendoId, setCorrigiendoId] = useState(null);
 
   // Cada petición lleva un número: solo la más reciente puede actualizar la pantalla.
   const peticionFicha = useRef(0);
@@ -255,12 +257,13 @@ export default function ConsultaView({ acometidaIdInicial = null }) {
                     <th className="der">Consumo</th>
                     <th>Estado Medidor</th>
                     <th>Observaciones</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
                   {historial.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="consulta-vacio">
+                      <td colSpan={7} className="consulta-vacio">
                         No hay lecturas registradas para esta acometida.
                       </td>
                     </tr>
@@ -268,19 +271,45 @@ export default function ConsultaView({ acometidaIdInicial = null }) {
                     historial.map((fila, idx) => {
                       const consumo = Number(fila.consumo_m3 ?? 0);
                       return (
-                        <tr key={fila.id} className={idx === 0 ? 'es-ultimo' : ''}>
-                          <td className="ahora">
-                            {formatearPeriodo(fila.periodo_mes, fila.periodo_anio)}
-                            {idx === 0 && <span className="consulta-badge azul mini">Último</span>}
-                          </td>
-                          <td className="der mono">{fila.lectura_anterior}</td>
-                          <td className="der mono">{fila.lectura_actual}</td>
-                          <td className={`der mono fuerte${consumo < 0 ? ' negativo' : ''}`}>{consumo} m³</td>
-                          <td>
-                            <span className="consulta-etiqueta">{fila.estado_medidor_reportado || 'BUENO'}</span>
-                          </td>
-                          <td className="observaciones">{fila.observaciones || '—'}</td>
-                        </tr>
+                        <Fragment key={fila.id}>
+                          <tr className={idx === 0 ? 'es-ultimo' : ''}>
+                            <td className="ahora">
+                              {formatearPeriodo(fila.periodo_mes, fila.periodo_anio)}
+                              {idx === 0 && <span className="consulta-badge azul mini">Último</span>}
+                              {fila.corregida && (
+                                <span className="consulta-badge amarillo mini" title={fila.motivo_correccion || ''}>
+                                  Corregida
+                                </span>
+                              )}
+                            </td>
+                            <td className="der mono">{fila.lectura_anterior}</td>
+                            <td className="der mono">{fila.lectura_actual}</td>
+                            <td className={`der mono fuerte${consumo < 0 ? ' negativo' : ''}`}>{consumo} m³</td>
+                            <td>
+                              <span className="consulta-etiqueta">{fila.estado_medidor_reportado || 'BUENO'}</span>
+                            </td>
+                            <td className="observaciones">{fila.observaciones || '—'}</td>
+                            <td>
+                              <button type="button" className="btn btn-chico" onClick={() => setCorrigiendoId(corrigiendoId === fila.id ? null : fila.id)}>
+                                Corregir
+                              </button>
+                            </td>
+                          </tr>
+                          {corrigiendoId === fila.id && (
+                            <tr>
+                              <td colSpan={7}>
+                                <CorregirLectura
+                                  fila={fila}
+                                  onCancelar={() => setCorrigiendoId(null)}
+                                  onGuardada={() => {
+                                    setCorrigiendoId(null);
+                                    abrirFicha(acometida.id);
+                                  }}
+                                />
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
                       );
                     })
                   )}
